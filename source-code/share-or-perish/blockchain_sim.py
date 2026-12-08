@@ -7,9 +7,6 @@
 #   - reorg-depth statistics (avg/median/max) - the "3-block reorg" claim in
 #     section 6.2 is now computed, not asserted
 #   - Poisson 95% CI on days/attack
-#   - difficulty-adjustment time-scale column: the model fixes difficulty at
-#     honest-only hashrate, so all simulated intervals are compressed by
-#     (H+A)/H; live Monero DA includes the attacker, real intervals are longer
 #   - config via CLI args; UNIQUE_SHARES=False caveat documented
 #   - UNCLE_BLOCKS dead-code/comment mismatch documented (unreachable for the
 #     attacker, which is the only caller passing other_bc=None)
@@ -49,11 +46,12 @@ SIM_ROUNDS = args.rounds
 MIN_REORG_DEPTH = args.min_reorg_depth
 random.seed(args.seed)
 
-# The model fixes difficulty at honest-only hashrate. Live Monero DA retargets
-# to total hashrate, compressing all simulated intervals by DA_SCALE.
+# The model fixes difficulty at honest-only hashrate. Post-rebuttal (B9,
+# conceded 2026-12-06): Monero's DAA retargets on canonical-chain blocks only,
+# so for the modeled persistent-attack regime the sim difficulty matches live
+# behavior (~1.0x real time).
 BLOCK_DIFF = HONEST_HR * 120
 SHARE_DIFF = BLOCK_DIFF / W
-DA_SCALE = (HONEST_HR + ATTACK_HR) / HONEST_HR
 
 def get_random_hash_diff():
     # uniform random number [0,1) simulates a hash value divided by 2^256
@@ -181,16 +179,14 @@ if num_attacks > 0:
     days_hi = 1 / (lam_lo * 86400) if lam_lo > 0 else float("inf")
     depths.sort()
     print(f"Time: {total_seconds} s, attacks: {num_attacks}, "
-          f"{days:.3f} days/attack (95% CI {days_lo:.3f}-{days_hi:.3f}), "
-          f"DA-scaled x{DA_SCALE:.2f}: {days * DA_SCALE:.3f} days/attack")
+          f"{days:.3f} days/attack (95% CI {days_lo:.3f}-{days_hi:.3f})")
     print(f"Reorg depth: avg {statistics.fmean(depths):.2f} "
           f"median {depths[len(depths)//2]} max {depths[-1]} (n={num_attacks})")
 else:
     # 0 events: one-sided 95% upper bound on the rate (3.69/T)
     print(f"Time: {total_seconds}, attacks: 0, "
           f">= {total_seconds / (3.69 * 86400):.2f} days/attack (95%, 0 events); "
-          f"exposure {total_seconds/86400/365:.2f} sim-years, "
-          f"{total_seconds*DA_SCALE/86400/365:.2f} DA-scaled years")
+          f"exposure {total_seconds/86400/365:.2f} sim-years")
 
 print()
 print(f"W={W}")

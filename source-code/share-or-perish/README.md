@@ -12,10 +12,10 @@ Contents:
   review map to these).
 - `blockchain_sim.py` — patched appendix simulator: model logic unchanged;
   adds seeds, CLI, ZeroDivision guard, reorg-depth statistics, Poisson CI,
-  and a difficulty-adjustment time-scale column. Original model
+  Original model
   (c) tevador, MIT; patches MIT.
 - `results/` — command lines + outputs for every number quoted in the review.
 
-All rates are reported in honest-only-difficulty sim-time (see review §2.1:
-real-world intervals are ×(H+A)/H longer; the effect direction is
-conservative for the proposal's security claims).
+All rates are reported in honest-only-difficulty sim-time. Post-rebuttal
+(B9, conceded 2026-12-06): Monero's DAA tracks canonical-chain blocks only,
+so for the modeled persistent-attack regime sim-time ≈ 1.0× real time.
